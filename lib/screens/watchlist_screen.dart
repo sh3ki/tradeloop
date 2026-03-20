@@ -1,61 +1,168 @@
 import 'package:flutter/material.dart';
+import '../models/trade_model.dart';
 import '../theme/app_theme.dart';
-import '../data/mock_data.dart';
+import '../data/trade_data.dart';
+import '../widgets/listing_card.dart';
 import '../widgets/app_logo.dart';
 import 'listing_detail_screen.dart';
 
-class WatchlistScreen extends StatelessWidget {
+class WatchlistScreen extends StatefulWidget {
   const WatchlistScreen({super.key});
 
   @override
+  State<WatchlistScreen> createState() => _WatchlistScreenState();
+}
+
+class _WatchlistScreenState extends State<WatchlistScreen> {
+  late List<Listing> _watchlist;
+
+  @override
+  void initState() {
+    super.initState();
+    // Simulate some watched items
+    _watchlist = TradeData.listings.where((l) => l.isFeatured).toList();
+    for (final l in _watchlist) {
+      l.isWatching = true;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final items = MockData.watchlist;
     return Scaffold(
-      appBar: AppBar(
-        title: const AppLogo(size: 20, light: true),
-        flexibleSpace: Container(decoration: BoxDecoration(gradient: AppTheme.heroGradient)),
-        actions: [IconButton(icon: const Icon(Icons.notifications_outlined, color: Colors.white), onPressed: () {})],
-      ),
-      body: items.isEmpty
-          ? const Center(child: Text('No items in watchlist'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: items.length,
-              itemBuilder: (_, i) {
-                final l = items[i];
-                return GestureDetector(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ListingDetailScreen(listing: l))),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppTheme.cardShadow),
-                    child: Row(children: [
-                      Container(
-                        width: 90, height: 90,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [AppTheme.primary.withOpacity(0.1), AppTheme.secondary.withOpacity(0.1)]),
-                          borderRadius: const BorderRadius.horizontal(left: Radius.circular(16)),
-                        ),
-                        child: Center(child: Text(l.emoji, style: const TextStyle(fontSize: 36))),
-                      ),
-                      Expanded(child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(l.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 4),
-                          Text('\$${l.price.toStringAsFixed(0)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.primary)),
-                          const SizedBox(height: 4),
-                          Row(children: [
-                            Text(l.seller.name, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-                            const Spacer(),
-                            Text(l.postedAt, style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-                          ]),
-                        ]),
-                      )),
-                    ]),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: Row(
+                children: [
+                  const AppLogo(size: 34, showText: false),
+                  const SizedBox(width: 10),
+                  const Text('Watchlist',
+                      style: TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                        color: AppTheme.secondary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Text('${_watchlist.length} items',
+                        style: const TextStyle(
+                            color: AppTheme.secondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600)),
                   ),
-                );
-              },
+                ],
+              ),
             ),
+            const SizedBox(height: 4),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Items you\'re watching',
+                  style:
+                      TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+            ),
+            const SizedBox(height: 16),
+            // Notification banner
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                    color: AppTheme.accent.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12)),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                          color: AppTheme.accent.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(8)),
+                      child: const Icon(Icons.notifications_active_rounded,
+                          color: AppTheme.accent, size: 16),
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Price alerts active',
+                              style: TextStyle(
+                                  color: AppTheme.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600)),
+                          Text('You\'ll be notified of price drops',
+                              style: TextStyle(
+                                  color: AppTheme.textSecondary, fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded,
+                        color: AppTheme.textSecondary, size: 20),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            // List
+            Expanded(
+              child: _watchlist.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.bookmark_border_rounded,
+                              color: AppTheme.textSecondary.withOpacity(0.3),
+                              size: 48),
+                          const SizedBox(height: 12),
+                          const Text('No items yet',
+                              style: TextStyle(
+                                  color: AppTheme.textSecondary, fontSize: 14)),
+                          const SizedBox(height: 4),
+                          const Text('Tap the bookmark icon to save items',
+                              style: TextStyle(
+                                  color: AppTheme.textSecondary, fontSize: 12)),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: _watchlist.length,
+                      itemBuilder: (ctx, i) => Dismissible(
+                        key: ValueKey(_watchlist[i].id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 20),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                              color: AppTheme.danger.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(16)),
+                          child: const Icon(Icons.delete_rounded,
+                              color: AppTheme.danger),
+                        ),
+                        onDismissed: (_) =>
+                            setState(() => _watchlist.removeAt(i)),
+                        child: ListingCard(
+                          listing: _watchlist[i],
+                          onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => ListingDetailScreen(
+                                      listing: _watchlist[i]))),
+                        ),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
