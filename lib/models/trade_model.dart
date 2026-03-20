@@ -1,31 +1,58 @@
-enum ListingCategory { electronics, fashion, sports, books, home, vehicles, art, collectibles }
+import 'package:flutter/material.dart';
+
+enum ListingCategory {
+  electronics,
+  fashion,
+  sports,
+  books,
+  home,
+  vehicles,
+  art,
+  collectibles
+}
 
 enum ListingStatus { active, sold, pending, watching }
 
 extension ListingCategoryExt on ListingCategory {
   String get label {
     switch (this) {
-      case ListingCategory.electronics: return 'Electronics';
-      case ListingCategory.fashion: return 'Fashion';
-      case ListingCategory.sports: return 'Sports';
-      case ListingCategory.books: return 'Books';
-      case ListingCategory.home: return 'Home';
-      case ListingCategory.vehicles: return 'Vehicles';
-      case ListingCategory.art: return 'Art';
-      case ListingCategory.collectibles: return 'Collectibles';
+      case ListingCategory.electronics:
+        return 'Electronics';
+      case ListingCategory.fashion:
+        return 'Fashion';
+      case ListingCategory.sports:
+        return 'Sports';
+      case ListingCategory.books:
+        return 'Books';
+      case ListingCategory.home:
+        return 'Home';
+      case ListingCategory.vehicles:
+        return 'Vehicles';
+      case ListingCategory.art:
+        return 'Art';
+      case ListingCategory.collectibles:
+        return 'Collectibles';
     }
   }
 
-  String get emoji {
+  IconData get icon {
     switch (this) {
-      case ListingCategory.electronics: return '💻';
-      case ListingCategory.fashion: return '👗';
-      case ListingCategory.sports: return '⚽';
-      case ListingCategory.books: return '📚';
-      case ListingCategory.home: return '🏠';
-      case ListingCategory.vehicles: return '🚗';
-      case ListingCategory.art: return '🎨';
-      case ListingCategory.collectibles: return '🏆';
+      case ListingCategory.electronics:
+        return Icons.laptop_mac_rounded;
+      case ListingCategory.fashion:
+        return Icons.checkroom_rounded;
+      case ListingCategory.sports:
+        return Icons.sports_soccer_rounded;
+      case ListingCategory.books:
+        return Icons.menu_book_rounded;
+      case ListingCategory.home:
+        return Icons.home_rounded;
+      case ListingCategory.vehicles:
+        return Icons.directions_car_rounded;
+      case ListingCategory.art:
+        return Icons.palette_rounded;
+      case ListingCategory.collectibles:
+        return Icons.emoji_events_rounded;
     }
   }
 }
@@ -33,7 +60,8 @@ extension ListingCategoryExt on ListingCategory {
 class TradeUser {
   final String id;
   final String name;
-  final String avatar;
+  final String initials;
+  final String photoUrl;
   final double rating;
   final int reviews;
   final bool verified;
@@ -41,7 +69,8 @@ class TradeUser {
   const TradeUser({
     required this.id,
     required this.name,
-    required this.avatar,
+    required this.initials,
+    required this.photoUrl,
     required this.rating,
     required this.reviews,
     this.verified = false,
@@ -57,7 +86,8 @@ class Listing {
   final ListingCategory category;
   final ListingStatus status;
   final TradeUser seller;
-  final String emoji;
+  final IconData icon;
+  final String imageUrl;
   final int views;
   final int watchlistCount;
   final String postedAt;
@@ -73,7 +103,8 @@ class Listing {
     required this.category,
     required this.status,
     required this.seller,
-    required this.emoji,
+    required this.icon,
+    required this.imageUrl,
     this.views = 0,
     this.watchlistCount = 0,
     required this.postedAt,
@@ -81,7 +112,9 @@ class Listing {
     this.isWatching = false,
   });
 
-  double? get discount => originalPrice != null ? ((originalPrice! - price) / originalPrice! * 100) : null;
+  double? get discount => originalPrice != null
+      ? ((originalPrice! - price) / originalPrice! * 100)
+      : null;
 }
 
 class ChatMessage {
