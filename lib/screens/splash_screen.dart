@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
+import '../widgets/app_logo.dart';
 import 'main_navigation.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -9,77 +9,92 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _fade;
-  late final Animation<double> _slide;
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _fade;
+  late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
-    _fade = Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeIn));
-    _slide = Tween<double>(begin: 40, end: 0).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
+    _ctrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 1200));
+    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+    _scale = Tween<double>(begin: 0.94, end: 1)
+        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack));
     _ctrl.forward();
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainNavigation()));
-    });
+    Future.delayed(const Duration(milliseconds: 2500), _navigate);
+  }
+
+  void _navigate() {
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => const MainNavigation(),
+        transitionsBuilder: (_, a, __, c) =>
+            FadeTransition(opacity: a, child: c),
+        transitionDuration: const Duration(milliseconds: 500),
+      ),
+    );
   }
 
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(gradient: AppTheme.heroGradient),
-        child: SafeArea(child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            AnimatedBuilder(
-              animation: _ctrl,
-              builder: (_, __) => FadeTransition(opacity: _fade, child: Transform.translate(
-                offset: Offset(0, _slide.value),
-                child: Column(children: [
-                  Container(
-                    width: 100, height: 100,
-                    decoration: BoxDecoration(gradient: AppTheme.greenGradient, borderRadius: BorderRadius.circular(28)),
-                    child: const Center(child: Text('🔄', style: TextStyle(fontSize: 56))),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF202327),
+              Color(0xFF2D3436),
+              Color(0xFF1C1F24),
+            ],
+          ),
+        ),
+        child: Center(
+          child: ScaleTransition(
+            scale: _scale,
+            child: FadeTransition(
+              opacity: _fade,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  AppLogo(size: 98, showText: false, whiteBackground: true),
+                  SizedBox(height: 22),
+                  Text(
+                    'TradeLoop',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  RichText(text: const TextSpan(children: [
-                    TextSpan(text: 'Trade', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: Colors.white)),
-                    TextSpan(text: 'Loop', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: Color(0xFF6EE7B7))),
-                  ])),
-                  const SizedBox(height: 8),
-                  const Text('Buy. Sell. Trade Smarter.', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                  const SizedBox(height: 40),
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    _Feature('🛍️', 'Buy'),
-                    const SizedBox(width: 32),
-                    _Feature('💰', 'Sell'),
-                    const SizedBox(width: 32),
-                    _Feature('🤝', 'Trade'),
-                  ]),
-                ]),
-              )),
+                  SizedBox(height: 8),
+                  Text(
+                    'Smart marketplace for modern traders',
+                    style: TextStyle(
+                      color: Color(0xFFD4D8DE),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ]),
-        )),
+          ),
+        ),
       ),
     );
   }
-}
-
-class _Feature extends StatelessWidget {
-  final String emoji, label;
-  const _Feature(this.emoji, this.label);
-
-  @override
-  Widget build(BuildContext context) => Column(children: [
-    Text(emoji, style: const TextStyle(fontSize: 26)),
-    const SizedBox(height: 4),
-    Text(label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-  ]);
 }
