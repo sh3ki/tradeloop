@@ -1,4 +1,4 @@
-package com.portfolio.tradeloop
+package com.tradeloop.app
 
 import io.flutter.embedding.android.FlutterActivity
 
