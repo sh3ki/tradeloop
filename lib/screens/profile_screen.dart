@@ -1,133 +1,319 @@
 import 'package:flutter/material.dart';
+import '../models/trade_model.dart';
 import '../theme/app_theme.dart';
-import '../data/mock_data.dart';
+import '../data/trade_data.dart';
 import '../widgets/app_logo.dart';
-import 'listing_detail_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final me = MockData.selfUser;
-    final myListings = MockData.myListings;
+    final user = TradeData.currentUser;
+    final myListings =
+        TradeData.listings.where((l) => l.seller.id == 'u0').take(3).toList();
     return Scaffold(
-      body: CustomScrollView(slivers: [
-        SliverAppBar(
-          expandedHeight: 210,
-          pinned: true,
-          actions: [IconButton(icon: const Icon(Icons.settings_outlined, color: Colors.white), onPressed: () {})],
-          flexibleSpace: FlexibleSpaceBar(
-            background: Container(
-              decoration: BoxDecoration(gradient: AppTheme.heroGradient),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const SizedBox(height: 48),
-                Container(
-                  width: 76, height: 76,
-                  decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: AppTheme.cardShadow),
-                  child: Center(child: Text(me.avatar, style: const TextStyle(fontSize: 40))),
-                ),
-                const SizedBox(height: 8),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(me.name, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                  if (me.verified) ...[const SizedBox(width: 6), const Icon(Icons.verified, color: Color(0xFF6EE7B7), size: 18)],
-                ]),
-                Text('${me.rating} ⭐  ·  ${me.reviews} reviews', style: const TextStyle(color: Colors.white70, fontSize: 13)),
-              ]),
-            ),
-          ),
-          title: const AppLogo(size: 18, light: true),
-        ),
-        SliverToBoxAdapter(child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(children: [
-            _StatsRow(listings: myListings.length, reviews: me.reviews, rating: me.rating),
-            const SizedBox(height: 20),
-            const Align(alignment: Alignment.centerLeft, child: Text('My Listings', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-            const SizedBox(height: 12),
-            ...myListings.map((l) => GestureDetector(
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ListingDetailScreen(listing: l))),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), boxShadow: AppTheme.softShadow),
-                child: Row(children: [
-                  Container(
-                    width: 76, height: 76,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [AppTheme.primary.withOpacity(0.1), AppTheme.secondary.withOpacity(0.1)]),
-                      borderRadius: const BorderRadius.horizontal(left: Radius.circular(14)),
-                    ),
-                    child: Center(child: Text(l.emoji, style: const TextStyle(fontSize: 36))),
-                  ),
-                  Expanded(child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(l.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 2),
-                      Text('\$${l.price.toStringAsFixed(0)}', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w800, fontSize: 15)),
-                      const SizedBox(height: 2),
-                      Text('${l.views} views · ${l.watchlistCount} watching', style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
-                    ]),
-                  )),
-                ]),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  AppLogo(size: 34, showText: false),
+                  SizedBox(width: 10),
+                  Text('Profile',
+                      style: TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700)),
+                ],
               ),
-            )),
-            const SizedBox(height: 16),
-            const Align(alignment: Alignment.centerLeft, child: Text('Account', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-            const SizedBox(height: 12),
-            _MenuItem(Icons.add_box_outlined, 'Create Listing', AppTheme.secondary),
-            _MenuItem(Icons.history, 'Purchase History', AppTheme.primary),
-            _MenuItem(Icons.star_outline, 'Reviews & Ratings', AppTheme.primary),
-            _MenuItem(Icons.lock_outline, 'Privacy & Security', AppTheme.primary),
-            _MenuItem(Icons.logout, 'Log Out', Colors.red.shade600),
-            const SizedBox(height: 80),
-          ]),
-        )),
-      ]),
+              const SizedBox(height: 20),
+              // Avatar + info
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: AppTheme.cardBg,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppTheme.cardShadow),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                          color: AppTheme.secondary.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(18)),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.network(
+                        user.photoUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Center(
+                            child: Text(user.initials,
+                                style: const TextStyle(
+                                    color: AppTheme.secondary,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700))),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(user.name,
+                                  style: const TextStyle(
+                                      color: AppTheme.textPrimary,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700)),
+                              if (user.verified) ...[
+                                const SizedBox(width: 5),
+                                const Icon(Icons.verified_rounded,
+                                    color: AppTheme.secondary, size: 17),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(Icons.star_rounded,
+                                  color: AppTheme.accent, size: 15),
+                              const SizedBox(width: 3),
+                              Text('${user.rating}',
+                                  style: const TextStyle(
+                                      color: AppTheme.textPrimary,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600)),
+                              const SizedBox(width: 6),
+                              Text('(${user.reviews} reviews)',
+                                  style: const TextStyle(
+                                      color: AppTheme.textSecondary,
+                                      fontSize: 12)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                          color: AppTheme.surface,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.edit_rounded,
+                          color: AppTheme.primary, size: 18),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              // Stats row
+              Row(
+                children: [
+                  _statBox('12', 'Listed', Icons.storefront_rounded),
+                  const SizedBox(width: 10),
+                  _statBox('8', 'Sold', Icons.sell_rounded),
+                  const SizedBox(width: 10),
+                  _statBox('3', 'Bought', Icons.shopping_bag_rounded),
+                ],
+              ),
+              const SizedBox(height: 24),
+              // My listings
+              Row(
+                children: [
+                  const Text('My Listings',
+                      style: TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  Text('View All',
+                      style: TextStyle(
+                          color: AppTheme.secondary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...myListings.map((l) => Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                        color: AppTheme.cardBg,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: AppTheme.cardShadow),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                              color: AppTheme.primary.withOpacity(0.06),
+                              borderRadius: BorderRadius.circular(10)),
+                          clipBehavior: Clip.antiAlias,
+                          child: Image.network(
+                            l.imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Icon(l.icon,
+                                color: AppTheme.primary.withOpacity(0.3),
+                                size: 22),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      color: AppTheme.textPrimary,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 2),
+                              Text('\$${l.price.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                      color: AppTheme.secondary,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: _statusColor(l.status).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(6)),
+                          child: Text(l.status.name,
+                              style: TextStyle(
+                                  color: _statusColor(l.status),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                    ),
+                  )),
+              const SizedBox(height: 20),
+              // Menu items
+              const Text('Settings',
+                  style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              Container(
+                decoration: BoxDecoration(
+                    color: AppTheme.cardBg,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: AppTheme.cardShadow),
+                child: Column(
+                  children: [
+                    _menuItem(Icons.account_balance_wallet_rounded,
+                        'Payment Methods', AppTheme.secondary),
+                    _divider(),
+                    _menuItem(Icons.local_shipping_rounded,
+                        'Shipping Addresses', AppTheme.accent),
+                    _divider(),
+                    _menuItem(Icons.notifications_rounded, 'Notifications',
+                        AppTheme.primary),
+                    _divider(),
+                    _menuItem(Icons.security_rounded, 'Privacy & Security',
+                        AppTheme.primaryLight),
+                    _divider(),
+                    _menuItem(Icons.help_outline_rounded, 'Help Center',
+                        AppTheme.textSecondary),
+                    _divider(),
+                    _menuItem(
+                        Icons.logout_rounded, 'Sign Out', AppTheme.danger),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Center(
+                  child: Text('TradeLoop v1.0.0',
+                      style: TextStyle(
+                          color: AppTheme.textSecondary.withOpacity(0.5),
+                          fontSize: 11))),
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ),
     );
   }
-}
 
-class _StatsRow extends StatelessWidget {
-  final int listings, reviews;
-  final double rating;
-  const _StatsRow({required this.listings, required this.reviews, required this.rating});
+  Widget _statBox(String value, String label, IconData icon) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+            color: AppTheme.cardBg,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: AppTheme.cardShadow),
+        child: Column(
+          children: [
+            Icon(icon, color: AppTheme.secondary, size: 20),
+            const SizedBox(height: 8),
+            Text(value,
+                style: const TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(label,
+                style: const TextStyle(
+                    color: AppTheme.textSecondary, fontSize: 11)),
+          ],
+        ),
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 16),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppTheme.cardShadow),
-    child: Row(children: [
-      _Stat('$listings', 'Listings'),
-      Container(width: 1, height: 36, color: Colors.grey.shade200),
-      _Stat('$reviews', 'Reviews'),
-      Container(width: 1, height: 36, color: Colors.grey.shade200),
-      _Stat(rating.toStringAsFixed(1), 'Rating'),
-    ]),
-  );
-}
+  Widget _menuItem(IconData icon, String label, Color color) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8)),
+            child: Icon(icon, color: color, size: 17),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Text(label,
+                  style: const TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500))),
+          const Icon(Icons.chevron_right_rounded,
+              color: AppTheme.textSecondary, size: 18),
+        ],
+      ),
+    );
+  }
 
-class _Stat extends StatelessWidget {
-  final String value, label;
-  const _Stat(this.value, this.label);
+  Widget _divider() =>
+      Divider(color: AppTheme.divider, height: 1, indent: 60, endIndent: 14);
 
-  @override
-  Widget build(BuildContext context) => Expanded(child: Column(children: [
-    Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.primary)),
-    Text(label, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-  ]));
-}
-
-class _MenuItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  const _MenuItem(this.icon, this.label, this.color);
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: AppTheme.softShadow),
-    child: ListTile(leading: Icon(icon, color: color), title: Text(label, style: TextStyle(fontWeight: FontWeight.w500, color: label == 'Log Out' ? Colors.red.shade600 : Colors.black87)), trailing: Icon(Icons.chevron_right, color: Colors.grey.shade400)),
-  );
+  Color _statusColor(ListingStatus status) {
+    switch (status) {
+      case ListingStatus.active:
+        return AppTheme.secondary;
+      case ListingStatus.sold:
+        return AppTheme.textSecondary;
+      case ListingStatus.pending:
+        return AppTheme.accent;
+      case ListingStatus.watching:
+        return AppTheme.primary;
+    }
+  }
 }
